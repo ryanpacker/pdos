@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divider 01 · Clear air</title>
+<style>
+/* Token plan — verbatim from the Hangar system (src/styles.css):
+   paper #faf8f4 · ink #23201b · hairline #e8e2d8 · accent #15616a
+   good #37804c · warn #a9741a · crit #b23b32
+   Everything else derived with color-mix. Fictional dataset (public repo).
+   The ONLY thing that varies across variants is the .lower section break —
+   see the VARIANT block at the end of this stylesheet. */
+:root {
+  --paper: #faf8f4;
+  --ink: #23201b;
+  --hairline: #e8e2d8;
+  --accent: #15616a;
+  --good: #37804c;
+  --warn: #a9741a;
+  --crit: #b23b32;
+  --ink-2: color-mix(in srgb, #23201b 64%, #faf8f4);
+  --ink-3: color-mix(in srgb, #23201b 45%, #faf8f4);
+  --panel: color-mix(in srgb, #23201b 3.5%, #faf8f4);
+  --chip: color-mix(in srgb, #23201b 7%, #faf8f4);
+  --good-bg: color-mix(in srgb, #37804c 10%, #faf8f4);
+  --warn-bg: color-mix(in srgb, #a9741a 9%, #faf8f4);
+  --warn-tint: color-mix(in srgb, #a9741a 3%, #faf8f4);
+  --row-hover: color-mix(in srgb, #15616a 4%, #faf8f4);
+  --font-display: Charter, "Iowan Old Style", Palatino, Georgia, serif;
+  --font-sans: system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { background: var(--paper); }
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; border-radius: 2px; }
+a:hover { text-decoration: underline; text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; text-decoration: none; }
+.mono { font-family: var(--font-mono); font-size: 0.93em; }
+.tnum { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1360px; margin: 0 auto; padding: 0 32px 72px; }
+
+.microlabel {
+  font-size: 11px; font-weight: 650; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+
+/* --- masthead-ish title row --- */
+.titlebar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 16px; padding-top: 34px; }
+.titlebar h1 {
+  font-family: var(--font-display); font-size: 30px; line-height: 1.15;
+  font-weight: 400; letter-spacing: -0.005em;
+}
+.titlebar .repo { font-family: var(--font-mono); font-size: 12.5px; }
+.titlebar .summary { margin-left: auto; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.titlebar .summary .warn-word { font-weight: 600; color: var(--warn); }
+
+/* --- tower band --- */
+.tower {
+  margin-top: 20px; display: flex; flex-wrap: wrap; align-items: flex-start;
+  gap: 12px 28px; border: 1px solid var(--hairline); background: var(--panel);
+  border-radius: 6px; padding: 12px 20px 14px;
+}
+.tower .who p:first-child { font-size: 15px; font-weight: 650; letter-spacing: -0.005em; line-height: 1.3; }
+.tower .who p:last-child { margin-top: 3px; font-size: 12px; color: var(--ink-2); }
+.tower .fact { border-left: 1px solid var(--hairline); padding-left: 28px; }
+.tower .fact dt {
+  margin-bottom: 2px; font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3);
+}
+.tower .fact dd { font-size: 13px; font-variant-numeric: tabular-nums; }
+.tower .fact .quiet { font-size: 11.5px; color: var(--ink-3); }
+.tower .reported { margin-left: auto; font-size: 12px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; position: relative; top: -1px; }
+.dot.good { background: var(--good); }
+
+/* --- flights --- */
+.flights { margin-top: 28px; }
+.flights > h2 { font-size: 13px; font-weight: 650; letter-spacing: 0.02em; margin-bottom: 8px; }
+.flight-grid {
+  display: grid;
+  grid-template-columns: 24px minmax(150px, 250px) minmax(150px, 1fr) minmax(150px, 230px) minmax(180px, 0.9fr) 110px;
+  column-gap: 20px;
+  align-items: center;
+}
+.flight-head {
+  border-bottom: 1px solid var(--hairline);
+  padding: 0 16px 8px;
+}
+.flight-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flight-head .r { text-align: right; }
+.row {
+  min-height: 56px;
+  border-bottom: 1px solid var(--hairline);
+  border-left: 3px solid transparent;
+  padding: 11px 16px 11px 13px;
+}
+.row:hover { background: var(--row-hover); }
+.row.stale { border-left-color: var(--warn); background: var(--warn-tint); }
+.row.stale:hover { background: color-mix(in srgb, #a9741a 6%, #faf8f4); }
+.row .slug { min-width: 0; font-size: 13.5px; font-weight: 600; letter-spacing: -0.005em; }
+.row .slug .sub {
+  display: block; margin-top: 2px; font-size: 11px; font-weight: 550;
+  letter-spacing: 0.04em; color: var(--ink-3); font-variant-numeric: tabular-nums;
+}
+.row .cell { min-width: 0; font-size: 12.5px; }
+.row .cell .line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .cell .sub { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .branch a { display: block; width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .position {
+  display: block; width: fit-content; max-width: 100%; margin-top: 2px;
+  font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums;
+  text-decoration: underline dotted var(--ink-3); text-underline-offset: 3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.row .quiet { font-size: 11.5px; color: var(--ink-3); }
+.row .warn-strong { font-weight: 600; color: var(--warn); }
+.row .sep { margin: 0 6px; color: var(--ink-3); }
+.row .prtitle { display: block; margin-top: 1px; font-size: 12px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .age { text-align: right; font-size: 12.5px; white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.row .age .stale-age { font-weight: 650; color: var(--warn); }
+.badge-slot { display: block; margin-top: 3px; margin-left: auto; width: max-content; }
+.chip {
+  display: inline-block; margin-left: 6px; border-radius: 3px; padding: 0 5px;
+  vertical-align: 1px; font-size: 10.5px; font-weight: 650;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-2); background: var(--chip);
+}
+.chip.open { color: var(--good); background: var(--good-bg); }
+.badge {
+  display: inline-block; border-radius: 3px; padding: 1px 6px;
+  font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--warn); background: var(--warn-bg); font-weight: 650;
+}
+
+/* --- lower: loose ends + activity ---
+   Stock treatment (what's being redesigned): border-top identical to a row's
+   bottom hairline. Variants override .lower / .lower-inner below. */
+.lower {
+  margin-top: 40px;
+  border-top: 1px solid var(--hairline);
+  padding-top: 24px;
+}
+.lower-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
+}
+.lower h2 { margin-bottom: 12px; }
+.lower h2 .count { margin-left: 6px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.lower ul { list-style: none; }
+.loose li {
+  display: flex; align-items: baseline; gap: 10px;
+  border-bottom: 1px solid var(--hairline); padding: 9px 0; font-size: 13px;
+}
+.loose li:first-child { border-top: 1px solid var(--hairline); }
+.loose .bullet { position: relative; top: -1px; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--warn); }
+.loose .text { min-width: 0; flex: 1; }
+.loose .meta { flex: none; font-size: 11.5px; white-space: nowrap; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.feed li {
+  display: flex; align-items: baseline; gap: 12px;
+  border-bottom: 1px solid var(--hairline); padding: 7px 0; font-size: 13px;
+}
+.feed li:first-child { border-top: 1px solid var(--hairline); }
+.feed .kind {
+  width: 78px; flex: none; font-size: 10.5px; font-weight: 650;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.feed .kind.good { color: var(--good); }
+.feed .kind.acc { color: var(--accent); }
+.feed .kind.warn { color: var(--warn); }
+.feed .kind.mut { color: var(--ink-2); }
+.feed .what { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.feed .what b { font-weight: 600; color: var(--ink); }
+.feed .when { width: 34px; flex: none; text-align: right; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 960px) {
+  .lower-inner { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+}
+@media (max-width: 1080px) {
+  .flight-grid { grid-template-columns: 24px minmax(150px, 230px) minmax(140px, 1fr) minmax(150px, 210px) 100px; }
+  .col-pr { display: none; }
+}
+
+/* 01 · Clear air — no rule. The section break is pure altitude: a much
+   larger gap, and the microlabel headers do the announcing. */
+.lower { border-top: none; margin-top: 76px; padding-top: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="titlebar">
+    <h1>orbit-desk</h1>
+    <a class="repo" href="#">acme/orbit-desk</a>
+    <p class="summary">3 flights · 2 listening · 1 holding · <span class="warn-word">1 stale</span> · 2 PRs</p>
+  </div>
+
+  <section class="tower" aria-label="Tower status">
+    <div class="who">
+      <p>Tower</p>
+      <p>main worktree · <a class="mono" href="#">dev</a></p>
+    </div>
+    <dl class="fact">
+      <dt>Checkout</dt>
+      <dd><span class="quiet">clean</span> · 0 unpushed</dd>
+    </dl>
+    <dl class="fact">
+      <dt>Environment</dt>
+      <dd><span class="dot good"></span><a class="mono" href="#">:3130</a> <span style="color:var(--ink-3)">·</span> <a class="mono" href="#">steady-crane-08</a></dd>
+    </dl>
+    <dl class="fact">
+      <dt>Release</dt>
+      <dd><span class="mono">dev v0.31.2</span> <span style="color:var(--ink-3)">·</span> <a class="mono" href="#">prod v0.31.2</a></dd>
+    </dl>
+    <span class="reported"><span style="color:var(--good)">●</span> reported 2m ago</span>
+  </section>
+
+  <section class="flights" aria-label="Flights">
+    <h2>Flights</h2>
+    <div class="flight-grid flight-head microlabel" aria-hidden="true">
+      <span></span>
+      <span>Flight</span>
+      <span>Branch · Position</span>
+      <span>Env</span>
+      <span class="col-pr">PR</span>
+      <span class="r">Reported</span>
+    </div>
+
+    <article class="flight-grid row">
+      <span title="Listening on its port"><span class="dot good"></span></span>
+      <span class="slug">checkout-retry-lane
+        <span class="sub">holding · 41h fuel</span>
+      </span>
+      <span class="cell branch">
+        <a class="mono" href="#">checkout-retry-lane</a>
+        <span class="position">↑23 ↓4 · <span class="quiet">clean</span></span>
+      </span>
+      <span class="cell">
+        <span class="line"><a class="mono" href="#">:3141</a><span class="sep">·</span><a class="mono" href="#">quiet-otter-42</a></span>
+        <span class="sub">node</span>
+      </span>
+      <span class="cell col-pr">
+        <a class="mono" href="#">#87</a><span class="chip">Waiting for clearance</span>
+        <span class="prtitle">Billing 3.2 — retry ladder for failed charges</span>
+      </span>
+      <span class="age">4m ago</span>
+    </article>
+
+    <article class="flight-grid row">
+      <span title="Listening on its port"><span class="dot good"></span></span>
+      <span class="slug">invoice-pdf-rework</span>
+      <span class="cell branch">
+        <a class="mono" href="#">invoice-pdf-rework</a>
+        <span class="position">↑7 ↓0 · <span class="warn-strong" style="font-size:11.5px">2 dirty files</span></span>
+      </span>
+      <span class="cell">
+        <span class="line"><a class="mono" href="#">:3172</a><span class="sep">·</span><a class="mono" href="#">brave-heron-19</a></span>
+        <span class="sub">node</span>
+      </span>
+      <span class="cell col-pr">
+        <a class="mono" href="#">#91</a><span class="chip open">Open</span>
+        <span class="prtitle">Invoice PDFs — vector logo + page numbers</span>
+      </span>
+      <span class="age">18m ago</span>
+    </article>
+
+    <article class="flight-grid row stale">
+      <span title="Listening on its port"><span class="dot good"></span></span>
+      <span class="slug">search-reindex-spike</span>
+      <span class="cell branch">
+        <a class="mono" href="#">search-reindex-spike</a>
+        <span class="position">↑12 <span class="warn-strong">↓31</span> · <span class="quiet">clean</span></span>
+      </span>
+      <span class="cell">
+        <span class="line"><a class="mono" href="#">:3155</a><span class="sep">·</span><a class="mono" href="#">calm-finch-77</a></span>
+        <span class="sub">node</span>
+      </span>
+      <span class="cell col-pr">
+        <span style="font-size:12px;color:var(--ink-3)">no PR</span>
+      </span>
+      <span class="age"><span class="stale-age">3h ago</span>
+        <span class="badge-slot"><span class="badge">Stale</span></span>
+      </span>
+    </article>
+  </section>
+
+  <!-- __LOWER_OPEN__ -->
+  <div class="lower">
+    <div class="lower-inner">
+
+      <section class="loose" aria-label="Loose ends">
+        <h2 class="microlabel">Loose ends <span class="count">2</span></h2>
+        <ul>
+          <li>
+            <span class="bullet" aria-hidden="true"></span>
+            <span class="text">Nightly export job overlaps the backup window when a release lands after 22:00; exports queue for ~40m. Interim: kick the job manually. Candidate fixes drafted, none scheduled (Maya 2026-07-18: prioritize if a flight lands blocked).</span>
+            <span class="meta">atc · 5d</span>
+          </li>
+          <li>
+            <span class="bullet" aria-hidden="true"></span>
+            <span class="text">Playwright suite flaky on webkit — retries masked a real regression once already; needs a deflake pass before the next release.</span>
+            <span class="meta">qa · 2d</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="feed" aria-label="Activity">
+        <h2 class="microlabel">Activity</h2>
+        <ul>
+          <li><span class="kind good">Landing</span><span class="what"><b>fix-cart-badge-drift</b> · <a class="mono" href="#">fix-cart-badge-drift</a> · <a class="mono" href="#">#89</a> merged</span><span class="when">51m</span></li>
+          <li><span class="kind good">PR merged</span><span class="what"><a class="mono" href="#">#89</a> — fix(cart): badge count drifts after coupon removal</span><span class="when">51m</span></li>
+          <li><span class="kind mut">PR opened</span><span class="what"><a class="mono" href="#">#91</a> — Invoice PDFs — vector logo + page numbers</span><span class="when">3h</span></li>
+          <li><span class="kind acc">Takeoff</span><span class="what"><b>invoice-pdf-rework</b> · <a class="mono" href="#">invoice-pdf-rework</a></span><span class="when">3h</span></li>
+          <li><span class="kind acc">Hold</span><span class="what"><b>checkout-retry-lane</b> · <a class="mono" href="#">checkout-retry-lane</a> · <a class="mono" href="#">#87</a></span><span class="when">1d</span></li>
+          <li><span class="kind warn">Release</span><span class="what"><span class="mono">v0.31.2</span> cut from <span class="mono">dev</span></span><span class="when">2d</span></li>
+        </ul>
+      </section>
+
+    </div>
+  </div>
+  <!-- __LOWER_CLOSE__ -->
+
+</div>
+
+<!-- Variant Navigation -->
+<nav class="variant-nav" aria-label="Design variants">
+  <a href="01-clear-air.html" class="active" aria-current="page">1</a>
+  <a href="02-ink-rule.html">2</a>
+  <a href="03-runway.html">3</a>
+  <a href="04-apron.html">4</a>
+  <a href="05-terminal.html">5</a>
+</nav>
+<style>
+  .variant-nav { position: fixed; bottom: 24px; right: 24px; display: flex; gap: 4px;
+    padding: 6px; background: rgba(20,20,20,0.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border-radius: 20px; border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.1),
+      inset 0 0.5px 0 rgba(255,255,255,0.2);
+    z-index: 2147483647;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    transition: opacity 0.3s ease; }
+  .variant-nav:hover { background: rgba(20,20,20,0.7); }
+  .variant-nav a { display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 12px; text-decoration: none;
+    font-size: 14px; font-weight: 500; letter-spacing: -0.01em;
+    color: rgba(255,255,255,0.7); text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    transition: all 0.2s cubic-bezier(0.4,0,0.2,1);
+    background: transparent; border: 1px solid transparent; }
+  .variant-nav a:hover { background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.95); border-color: rgba(255,255,255,0.08); }
+  .variant-nav a.active { background: rgba(255,255,255,0.2); color: #fff;
+    font-weight: 600; border-color: rgba(255,255,255,0.15);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15),
+      inset 0 0.5px 0 rgba(255,255,255,0.25); }
+</style>
+</body>
+</html>

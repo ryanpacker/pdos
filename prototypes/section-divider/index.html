@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section divider — variants</title>
+<style>
+  :root { --paper:#faf8f4; --ink:#23201b; --hairline:#e8e2d8; --accent:#15616a;
+    --ink-2:color-mix(in srgb,#23201b 64%,#faf8f4); --ink-3:color-mix(in srgb,#23201b 45%,#faf8f4); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--paper); color:var(--ink); font:14px/1.5 system-ui,"Segoe UI",sans-serif;
+    max-width:760px; margin:0 auto; padding:56px 32px; -webkit-font-smoothing:antialiased; }
+  h1 { font-family:Charter,"Iowan Old Style",Palatino,Georgia,serif; font-size:28px; font-weight:400; }
+  p.lede { margin-top:10px; color:var(--ink-2); font-size:13.5px; }
+  ol { margin-top:28px; list-style:none; }
+  li { border-top:1px solid var(--hairline); padding:16px 0; }
+  li:last-child { border-bottom:1px solid var(--hairline); }
+  a.name { color:var(--accent); font-size:15px; font-weight:600; text-decoration:none; }
+  a.name:hover { text-decoration:underline; text-underline-offset:2px; }
+  li p { margin-top:3px; color:var(--ink-2); font-size:13px; }
+</style>
+</head>
+<body>
+<h1>Flights ⁄ lower-section divider</h1>
+<p class="lede">Five treatments for the break between the Flights table and Loose ends + Activity.
+The stock divider is the same 1px hairline as a flight row's bottom border. Same page, same data — only the seam changes.</p>
+<ol>
+  <li><a class="name" href="01-clear-air.html">01 · Clear air</a><p>No rule at all — a much larger gap plus the section headers carry the boundary.</p></li>
+  <li><a class="name" href="02-ink-rule.html">02 · Section rule</a><p>Editorial weight hierarchy — rows keep the 1px hairline, sections earn a heavier, darker 2px rule.</p></li>
+  <li><a class="name" href="03-runway.html">03 · Runway</a><p>A dashed centerline — different in kind from the solid row hairlines, and quietly on-theme.</p></li>
+  <li><a class="name" href="04-apron.html">04 · Apron</a><p>The lower zone sits on a full-bleed tinted band running to the page bottom — the tonal shift is the divider.</p></li>
+  <li><a class="name" href="05-terminal.html">05 · Terminal</a><p>Loose ends and Activity become contained panels — the boundary is containment, so the seam needs no rule.</p></li>
+</ol>
+</body>
+</html>
