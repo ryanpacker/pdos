@@ -29,8 +29,10 @@ const prSnapshot = v.object({
 // alone (their report just goes stale). The PR loop doubles as the observer:
 // merges are always recorded as events, and a *holding* flight -- the only
 // state that declared its PR as landing clearance -- is auto-landed on merge
-// and auto-scrubbed on close-without-merge. Enroute flights are never
-// auto-closed: multi-PR flights are first-class, a merge there is just news.
+// and auto-scrubbed on close-without-merge. A *diverted* flight whose
+// clearance PR merged is auto-landed too (the divert lost the race against
+// merge observation). Enroute flights are never auto-closed: multi-PR flights
+// are first-class, a merge there is just news.
 export const ingest = internalMutation({
   args: {
     projectName: v.string(),
@@ -140,22 +142,30 @@ export const ingest = internalMutation({
 
     // Observer: close holding flights from the PR state just synced. Driven
     // by current state, not transitions, so a missed snapshot can't strand a
-    // flight in holding. Scoped to this project throughout -- PR numbers and
-    // branch names collide across repos.
-    const holding = (
+    // flight in holding. Diverted flights get one correction: teardown records
+    // a divert blind, so if the clearance PR actually merged, the merge wins
+    // and the flight lands (the divert event stays in its history). Diverted
+    // flights match only their own clearance PR -- a reused branch name must
+    // not retroactively land an old divert -- and never scrub: closed-unmerged
+    // is what diverted already means. Scoped to this project throughout -- PR
+    // numbers and branch names collide across repos.
+    const observed = (
       await ctx.db
         .query("flights")
         .withIndex("by_project", (q) => q.eq("projectId", projectId))
         .collect()
-    ).filter((f) => f.status === "holding");
-    for (const flight of holding) {
+    ).filter((f) => f.status === "holding" || f.status === "diverted");
+    for (const flight of observed) {
+      const diverted = flight.status === "diverted";
       const clearanceNumber = flight.clearancePr ?? flight.report?.prNumber;
       const pr =
         clearanceNumber !== undefined
           ? args.prs.find((p) => p.number === clearanceNumber)
-          : args.prs
-              .filter((p) => p.headRef === flight.branch)
-              .sort((a, b) => b.number - a.number)[0];
+          : diverted
+            ? undefined
+            : args.prs
+                .filter((p) => p.headRef === flight.branch)
+                .sort((a, b) => b.number - a.number)[0];
       if (!pr) continue;
       if (pr.mergedAt !== undefined) {
         const at = pr.mergedAt;
@@ -166,7 +176,7 @@ export const ingest = internalMutation({
           payload: { slug: flight.slug, branch: flight.branch, number: pr.number },
           at,
         });
-      } else if (pr.state === "CLOSED") {
+      } else if (!diverted && pr.state === "CLOSED") {
         const at = pr.closedAt ?? args.reportedAt;
         await ctx.db.patch(flight._id, { status: "scrubbed", closedAt: at });
         await ctx.db.insert("events", {

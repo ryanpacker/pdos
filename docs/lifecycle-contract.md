@@ -26,7 +26,9 @@ Principles:
 - **Teardown never decides a flight's fate.** `down` records a divert; land
   and scrub come from the PR observer (for held flights) or an explicit call.
 - **Holding is the explicit declaration "this PR is my landing clearance."**
-  Only holding flights are auto-closed from PR state. An enroute flight's PR
+  Only holding flights are fully auto-closed from PR state; the one exception
+  is a diverted flight whose own clearance PR merged, which the observer
+  corrects to landed (see the PR observer section). An enroute flight's PR
   merging is recorded as a `pr-merged` event and nothing more -- multi-PR
   flights are first-class.
 - **Nothing resumes from the ground.** `takeoff` covers both a fresh start
@@ -79,7 +81,15 @@ missed snapshot can't strand a flight):
 - PR merged → flight `landed` (closedAt = merge time).
 - PR closed unmerged → flight `scrubbed`, reason "PR closed unmerged".
 
-Enroute and diverted flights are never auto-closed.
+**Diverted** flights get one correction (since 2.2.1): teardown diverts
+blind, so if a diverted flight's own clearance PR (`clearancePr` → reported
+PR number, **no branch fallback** -- a reused branch name must not
+retroactively land an old divert) turns out merged, the merge wins: flight
+`landed`, divert event kept in history. Diverted flights are never
+auto-scrubbed -- closed-unmerged is what diverted already means. Registry
+bookkeeping only; un-parking stays manual.
+
+Enroute flights are never auto-closed.
 
 ## The driver (`wt.sh`)
 
