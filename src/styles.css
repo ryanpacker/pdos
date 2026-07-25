@@ -26,6 +26,9 @@
   --color-silent-tint: color-mix(in srgb, #23201b 1.5%, #faf8f4);
   --color-silent-tint-hover: color-mix(in srgb, #23201b 3.5%, #faf8f4);
   --color-accent-faded: color-mix(in srgb, #15616a 55%, #faf8f4);
+  /* Section-level rule: heavier than the row hairline (~8% ink) so a section
+     break never reads as just another row border. Pair with border-t-2. */
+  --color-rule-section: color-mix(in srgb, #23201b 21%, #faf8f4);
 
   --font-display: Charter, "Iowan Old Style", Palatino, Georgia, serif;
   --font-sans: system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;

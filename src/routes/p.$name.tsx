@@ -218,7 +218,7 @@ function Board({ data, now }: { data: ProjectData; now: number }) {
         )}
       </section>
 
-      <div className="lower-grid mt-10 border-t border-hairline pt-6">
+      <div className="lower-grid mt-12 border-t-2 border-rule-section pt-6">
         <section aria-label="Loose ends">
           <h2 className={`${microlabel} mb-3`}>
             Loose ends
