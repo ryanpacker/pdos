@@ -11,6 +11,7 @@
     "test": "vitest run",
     "report": "node payload/scripts/report.mjs",
     "seed": "node scripts/seed.mjs",
+    "purge": "node scripts/purge.mjs",
     "install-payload": "node scripts/install.mjs",
     "format": "prettier --write"
   },
